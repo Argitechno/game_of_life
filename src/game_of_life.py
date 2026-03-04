@@ -19,6 +19,8 @@ SEED_DENSITY = 0.3
 def main ( ):
     grid = make_grid ( )
     print ( grid )
+    grid = step_grid ( grid )
+    print ( grid )
     print ( "end" )
 
 def make_grid ( ):
@@ -26,6 +28,27 @@ def make_grid ( ):
         [ random.random ( ) < SEED_DENSITY for _ in range ( GRID_WIDTH )]
         for _ in range ( GRID_HEIGHT )
     ]
+
+def count_neighbors ( grid, row, col):
+    total = 0
+    for neighbor_row in (-1, 0, 1):
+        for neighbor_col in (-1, 0, 1):
+            is_self = row == 0 and col == 0
+            if is_self:
+                continue
+            x_pos = ( row + neighbor_row ) % GRID_HEIGHT
+            y_pos = ( col + neighbor_col ) % GRID_WIDTH
+            total += grid [ x_pos ] [ y_pos ]
+    return total
+
+def step_grid ( grid ):
+    new_grid = [[False] * GRID_WIDTH for _ in range ( GRID_HEIGHT) ]
+    for row in range (GRID_HEIGHT):
+        for col in range (GRID_HEIGHT):
+            neighbors = count_neighbors ( grid, row, col)
+            is_alive = grid[row][col]
+            new_grid[row][col] = neighbors == 3 or (is_alive and neighbors == 2)
+    return new_grid
 
 if __name__ == "__main__":
     main ( )
