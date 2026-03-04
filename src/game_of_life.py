@@ -16,6 +16,8 @@ from PIL import Image, ImageDraw
 GRID_WIDTH = 40
 GRID_HEIGHT = 30
 SEED_DENSITY = 0.3
+MAX_FRAMES   = 300
+OUTPUT_FILE  = "game_of_life.gif"
 
 CELL_SIZE_PX = 14
 PADDING_PX   = 10
@@ -23,9 +25,25 @@ IMAGE_WIDTH  = GRID_WIDTH  * CELL_SIZE_PX + PADDING_PX * 2
 IMAGE_HEIGHT = GRID_HEIGHT * CELL_SIZE_PX + PADDING_PX * 2
 
 def main ( ):
-    grid = make_grid ( )
-    grid = step_grid ( grid )
-    render_grid_frame( grid, get_palette ( ) ).save("frame.png")
+    grid   = make_grid ( )
+    frames = []
+
+    print ( f"Recording {MAX_FRAMES} frames..." )
+
+    for _ in range ( MAX_FRAMES ):
+        frames.append ( render_grid_frame ( grid, get_palette ( ) ) )
+        grid = step_grid ( grid )
+
+    print ( f"Saving {OUTPUT_FILE}..." )
+    frames [ 0 ].save (
+        OUTPUT_FILE,
+        save_all=True,
+        append_images=frames [ 1: ],
+        optimize=False,
+        duration=83,   # ~12 fps
+        loop=0,
+    )
+    print ( "Done!" )
 
 def make_grid ( ):
     return [
